@@ -27,7 +27,7 @@
 </style>
 
 <div id="kinpro-intro-splash"
-     class="fixed inset-0 z-[100000] hidden items-center justify-center overflow-hidden transition-opacity duration-500 ease-out opacity-100 select-none"
+     class="fixed inset-0 z-[100000] hidden items-center justify-center overflow-hidden transition-opacity duration-500 ease-out opacity-100 select-none cursor-pointer"
      style="background: radial-gradient(circle at center, #f4f4f6 0%, #e4e4e6 75%, #dcdce0 100%);"
      role="dialog"
      aria-modal="true"
@@ -70,6 +70,12 @@
         let dismissed = false;
         let safetyTimer = setTimeout(dismissSplash, 6000);
 
+        function onKey(e) {
+            if (e.key === 'Escape') {
+                dismissSplash();
+            }
+        }
+
         function dismissSplash() {
             if (dismissed) return;
             dismissed = true;
@@ -77,6 +83,7 @@
                 clearTimeout(safetyTimer);
                 safetyTimer = null;
             }
+            document.removeEventListener('keydown', onKey);
             splash.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(function() {
                 try {
@@ -85,6 +92,8 @@
                 splash.remove();
             }, 500);
         }
+
+        splash.addEventListener('click', dismissSplash, { once: true });
 
         video.addEventListener('playing', function() {
             if (dismissed) return;
@@ -95,12 +104,7 @@
         video.addEventListener('ended', dismissSplash, { once: true });
         video.addEventListener('error', dismissSplash, { once: true });
 
-        document.addEventListener('keydown', function onKey(e) {
-            if (e.key === 'Escape') {
-                document.removeEventListener('keydown', onKey);
-                dismissSplash();
-            }
-        });
+        document.addEventListener('keydown', onKey);
 
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
