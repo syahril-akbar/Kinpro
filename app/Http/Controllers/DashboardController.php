@@ -142,6 +142,8 @@ class DashboardController extends Controller
             $belumMengisiCount = max(0, $totalPegawai - $skpDinilaiCount);
 
             $skpDist = $this->buildSkpDistribution($penilaianRows);
+            [$dinasTotal, $izinTotal, $lupaAbsenTotal] = $this->getTotalPresenceCounts();
+            $presensiDist = $this->buildPresensiDistribution($dinasTotal, $izinTotal, $lupaAbsenTotal);
 
             // Query Pegawai with latest Penilaian & UnitKerja for table
             $pegawaiQuery = Pegawai::with(['unitKerja', 'user', 'penilaians' => function($q) use ($tahun, $periodeMonths) {
@@ -194,6 +196,7 @@ class DashboardController extends Controller
                 'skpPctTarget',
                 'belumMengisiCount',
                 'skpDist',
+                'presensiDist',
                 'pegawaiList',
                 'unitKerjaList'
             ));
@@ -212,7 +215,23 @@ class DashboardController extends Controller
                 ? Penilaian::where('pegawai_id', $pegawai->id)->latest()->first() 
                 : null;
 
-            $totalDinas = class_exists(Report::class) && $pegawai ? Report::where('pegawai_id', $pegawai->id)->count() : 0;
+            $totalDinas = class_exists(Report::class)
+                ? Report::where(function ($q) use ($user, $pegawai) {
+                    $q->where('user_id', $user->id);
+                    if ($pegawai) {
+                        $q->orWhere('pegawai_id', $pegawai->id);
+                    }
+                    if ($user->name) {
+                        $q->orWhereJsonContains('daftar_pelaksana', ['name' => $user->name])
+                            ->orWhereJsonContains('daftar_pelaksana', [['name' => $user->name]]);
+                    }
+                    $nip = $pegawai?->nip ?? $user->nip;
+                    if ($nip) {
+                        $q->orWhereJsonContains('daftar_pelaksana', ['nip' => $nip])
+                            ->orWhereJsonContains('daftar_pelaksana', [['nip' => $nip]]);
+                    }
+                })->count()
+                : 0;
             $totalIzin = class_exists(Izin::class) && $pegawai ? Izin::where('pegawai_id', $pegawai->id)->count() : 0;
             $totalAbsen = class_exists(PengajuanAbsen::class) && $pegawai ? PengajuanAbsen::where('pegawai_id', $pegawai->id)->count() : 0;
             $totalPengaduan = class_exists(Pengaduan::class) && $pegawai ? Pengaduan::where('pegawai_id', $pegawai->id)->count() : 0;
@@ -224,6 +243,7 @@ class DashboardController extends Controller
             $totalPegawai = Pegawai::count();
             $allPenilaians = class_exists(Penilaian::class) ? Penilaian::all() : collect();
             $skpDist = $this->buildSkpDistribution($allPenilaians);
+            $presensiDist = $this->buildPresensiDistribution($totalDinas, $totalIzin, $totalAbsen);
 
             return view('pegawai.dashboard', compact(
                 'pegawai', 
@@ -239,7 +259,8 @@ class DashboardController extends Controller
                 'skorKinerja', 
                 'predikatKinerja',
                 'totalPegawai',
-                'skpDist'
+                'skpDist',
+                'presensiDist'
             ));
         }
     }
@@ -283,6 +304,41 @@ class DashboardController extends Controller
             'b' => ['count' => $b, 'pct' => $pct($b), 'dash' => $lenB, 'offset' => -$lenSb],
             'c' => ['count' => $c, 'pct' => $pct($c), 'dash' => $lenC, 'offset' => -($lenSb + $lenB)],
             'bp' => ['count' => $bp, 'pct' => $pct($bp), 'dash' => $lenBp, 'offset' => -($lenSb + $lenB + $lenC)],
+        ];
+    }
+
+    /**
+     * Count total submitted business trips, leaves, and missed-attendance claims.
+     *
+     * @return array{0: int, 1: int, 2: int}
+     */
+    private function getTotalPresenceCounts(): array
+    {
+        $dinas = class_exists(Report::class) ? Report::count() : 0;
+        $izin = class_exists(Izin::class) ? Izin::count() : 0;
+        $lupaAbsen = class_exists(PengajuanAbsen::class) ? PengajuanAbsen::count() : 0;
+
+        return [$dinas, $izin, $lupaAbsen];
+    }
+
+    /**
+     * Build donut chart segments and summary stats for the daily presence card.
+     */
+    private function buildPresensiDistribution(int $dinas, int $izin, int $lupaAbsen): array
+    {
+        $total = $dinas + $izin + $lupaAbsen;
+        $circ = 226.19;
+        $len = fn (int $n) => $total > 0 ? round(($n / $total) * $circ, 2) : 0;
+
+        $lenDinas = $len($dinas);
+        $lenIzin = $len($izin);
+        $lenLupaAbsen = $len($lupaAbsen);
+
+        return [
+            'total' => $total,
+            'dinas' => ['count' => $dinas, 'dash' => $lenDinas, 'offset' => 0],
+            'izin' => ['count' => $izin, 'dash' => $lenIzin, 'offset' => -$lenDinas],
+            'lupa_absen' => ['count' => $lupaAbsen, 'dash' => $lenLupaAbsen, 'offset' => -($lenDinas + $lenIzin)],
         ];
     }
 }

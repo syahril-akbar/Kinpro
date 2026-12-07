@@ -34,9 +34,9 @@ class PajokkaAdminController extends Controller
             ? 'payment_method'
             : 'metode_pembayaran';
 
-        $totalKkp = (float) ReportExpense::whereRaw("LOWER({$methodCol}) = 'kkp'")->sum($amountCol);
-        $totalCash = (float) ReportExpense::whereRaw("LOWER({$methodCol}) IN ('cash', 'tunai')")->sum($amountCol);
-        $totalAnggaran = (float) ReportExpense::sum($amountCol);
+        $totalKkp = (float) ReportExpense::whereHas('report')->whereRaw("LOWER({$methodCol}) = 'kkp'")->sum($amountCol);
+        $totalCash = (float) ReportExpense::whereHas('report')->whereRaw("LOWER({$methodCol}) IN ('cash', 'tunai')")->sum($amountCol);
+        $totalAnggaran = (float) ReportExpense::whereHas('report')->sum($amountCol);
 
         // Filterable reports list for Tab 1 (Verifikasi & Daftar Laporan)
         $query = Report::with(['user.pegawai', 'ppk', 'masterPpk', 'pegawai', 'expenses']);

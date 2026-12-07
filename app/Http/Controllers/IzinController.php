@@ -162,8 +162,7 @@ class IzinController extends Controller
             $dokumenPath = 'uploads/izin/' . $filename;
         }
 
-        Izin::create([
-            'id_pegawai' => $pegawaiId,
+        $payload = [
             'pegawai_id' => $pegawaiId,
             'jenis_izin' => $request->jenis_izin,
             'tanggal_mulai' => $request->tanggal_mulai,
@@ -171,7 +170,12 @@ class IzinController extends Controller
             'keterangan' => $request->keterangan,
             'dokumen' => $dokumenPath,
             'status' => 'pending',
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('izin', 'id_pegawai')) {
+            $payload['id_pegawai'] = $pegawaiId;
+        }
+
+        Izin::create($payload);
 
         return redirect()->route('izin.index')->with('success', 'Pengajuan izin/cuti berhasil dikirim.');
     }

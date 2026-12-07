@@ -415,6 +415,10 @@ class ReportController extends Controller
             Storage::disk('public')->delete($att->file_path);
         }
 
+        $report->expenses()->delete();
+        $report->schedules()->delete();
+        $report->attachments()->delete();
+        $report->revisions()->delete();
         $report->delete();
 
         $redirectRoute = $user->isAdmin() ? 'admin.pajokka.index' : 'pajokka.index';

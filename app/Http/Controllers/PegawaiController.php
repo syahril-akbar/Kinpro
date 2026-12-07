@@ -119,6 +119,22 @@ class PegawaiController extends Controller
         return redirect()->route('admin.pegawai.index')->with('success', 'Pegawai & Akun berhasil ditambahkan (Password default: password123).');
     }
 
+    /**
+     * Display the specified pegawai details and assessment history.
+     */
+    public function show(Pegawai $pegawai)
+    {
+        abort_if(!auth()->user()->isAdmin(), 403, 'Hanya Administrator yang dapat melihat detail pegawai.');
+
+        $pegawai->load([
+            'unitKerja',
+            'user',
+            'penilaians' => fn ($q) => $q->orderByDesc('tahun')->latest(),
+        ]);
+
+        return view('admin.pegawai.show', compact('pegawai'));
+    }
+
     public function edit(Pegawai $pegawai)
     {
         abort_if(!auth()->user()->isAdmin(), 403, 'Hanya Administrator yang dapat mengedit data pegawai.');

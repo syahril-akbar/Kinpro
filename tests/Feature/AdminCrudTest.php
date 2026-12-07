@@ -23,6 +23,7 @@ class AdminCrudTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $response = $this->actingAs($admin)->get(route('admin.unit-kerja.index'));
         $response->assertStatus(200);
+        $response->assertSee('Tambah Unit Kerja');
     }
 
     public function test_admin_can_store_unit_kerja()
@@ -41,6 +42,7 @@ class AdminCrudTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $response = $this->actingAs($admin)->get(route('admin.master-ppk.index'));
         $response->assertStatus(200);
+        $response->assertSee('Tambah PPK');
     }
 
     public function test_admin_can_store_master_ppk()
@@ -60,6 +62,7 @@ class AdminCrudTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $response = $this->actingAs($admin)->get(route('admin.pegawai.index'));
         $response->assertStatus(200);
+        $response->assertSee('Tambah Pegawai');
     }
 
     public function test_pegawai_card_shows_photo_or_avatar_fallback()
@@ -73,6 +76,7 @@ class AdminCrudTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('admin.pegawai.index'));
         $response->assertStatus(200);
+        $response->assertSee('Tambah Pegawai');
         $response->assertSee('Budi Santoso');
         // Initial fallback
         $response->assertSee('BU');

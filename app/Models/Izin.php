@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Izin extends Model
 {
@@ -14,9 +15,10 @@ class Izin extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            if (empty($model->id_pegawai) && !empty($model->pegawai_id)) {
+            $table = $model->getTable();
+            if (empty($model->id_pegawai) && !empty($model->pegawai_id) && Schema::hasColumn($table, 'id_pegawai')) {
                 $model->id_pegawai = $model->pegawai_id;
-            } elseif (empty($model->pegawai_id) && !empty($model->id_pegawai)) {
+            } elseif (empty($model->pegawai_id) && !empty($model->id_pegawai) && Schema::hasColumn($table, 'pegawai_id')) {
                 $model->pegawai_id = $model->id_pegawai;
             }
         });

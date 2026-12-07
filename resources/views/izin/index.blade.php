@@ -506,13 +506,6 @@
                         Pengajuan cuti tahunan diajukan paling lambat <strong>H-3 hari kerja</strong> sebelum tanggal mulai. Pengajuan izin khusus mendadak karena kemalangan wajib melampirkan berkas bukti paling lambat 1x24 jam setelah kembali berdinas.
                     </p>
                 </div>
-                <div class="p-3 rounded bg-surface dark:bg-slate-800/60 border border-outline-variant/40 dark:border-slate-700 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-on-surface dark:text-slate-200 block">Sinkronisasi SiDAENG &amp; Presensi PUPR</span>
-                        <span class="text-[11px] text-tertiary dark:text-emerald-400 font-medium">Terhubung secara live</span>
-                    </div>
-                    <span class="material-symbols-outlined text-tertiary dark:text-emerald-400 text-[20px]">sync</span>
-                </div>
             </div>
         </div>
 

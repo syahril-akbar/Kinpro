@@ -119,4 +119,36 @@ class RekapAndSecurityTest extends TestCase
         $this->actingAs($pegawai)->get(route('admin.unit-kerja.index'))->assertStatus(403);
         $this->actingAs($pegawai)->get(route('admin.master-ppk.index'))->assertStatus(403);
     }
+
+    public function test_rekap_total_biaya_dinas_starts_from_zero_and_tracks_reports(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $initial = $this->actingAs($admin)->get(route('rekap.index'));
+        $initial->assertStatus(200);
+        $initial->assertSee('Rp 0');
+
+        $report = \App\Models\Report::create([
+            'user_id' => $admin->id,
+            'status' => 'submitted',
+        ]);
+
+        \App\Models\ReportExpense::create([
+            'report_id' => $report->id,
+            'expense_type' => 'Tiket Pesawat',
+            'amount' => 750000,
+            'nominal' => 750000,
+            'payment_method' => 'kkp',
+        ]);
+
+        $withExpense = $this->actingAs($admin)->get(route('rekap.index'));
+        $withExpense->assertStatus(200);
+        $withExpense->assertSee('Rp 750.000');
+
+        $this->actingAs($admin)->delete(route('pajokka.destroy', $report));
+
+        $afterDelete = $this->actingAs($admin)->get(route('rekap.index'));
+        $afterDelete->assertStatus(200);
+        $afterDelete->assertSee('Rp 0');
+    }
 }

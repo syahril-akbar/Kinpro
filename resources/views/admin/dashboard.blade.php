@@ -206,7 +206,7 @@
                         </div>
                     </div>
                     <div class="text-2xl font-bold text-brand-navy dark:text-white tracking-tight">
-                        {{ $totalPegawai ?? 33 }}
+                        {{ $totalPegawai ?? 0 }}
                     </div>
                 </div>
                 <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
@@ -376,17 +376,17 @@
                 </div>
             </div>
 
-            <!-- Right Card: Presensi & Disiplin Hari Ini (5 cols) -->
+            <!-- Right Card: Presensi & Disiplin (5 cols) -->
             <div class="lg:col-span-5 bg-brand-white dark:bg-slate-800 border border-brand-sky dark:border-slate-700 rounded-xl p-5 flex flex-col justify-between shadow-xs">
                 <div>
                     <!-- Header -->
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                         <div>
-                            <h2 class="text-sm font-bold text-brand-navy dark:text-white">Presensi &amp; Disiplin Hari Ini</h2>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Status log harian presensi elektronik</p>
+                            <h2 class="text-sm font-bold text-brand-navy dark:text-white">Presensi &amp; Disiplin</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rekap total keseluruhan perjalanan dinas, izin, dan lupa presensi</p>
                         </div>
-                        <span class="px-2 py-0.5 bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#065F46] dark:text-emerald-300 font-bold text-[10px] rounded-full border border-[#A7F3D0] dark:border-emerald-800/40">
-                            93.9% Hadir
+                        <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-bold text-[10px] rounded-full border border-slate-200 dark:border-slate-600">
+                            {{ $presensiDist['total'] ?? 0 }} Tercatat
                         </span>
                     </div>
 
@@ -397,17 +397,15 @@
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                                 <!-- Track -->
                                 <circle cx="50" cy="50" fill="none" r="36" stroke="#F1F5F9" stroke-width="12" class="dark:stroke-slate-700"></circle>
-                                <!-- Circumference = 2 * PI * 36 = 226.19 -->
-                                <!-- Hadir Tepat Waktu: 28/33 = 84.8% -> 191.8, offset 0 -->
-                                <circle cx="50" cy="50" fill="none" r="36" stroke="#10B981" stroke-dasharray="191.8 226.19" stroke-dashoffset="0" stroke-width="12"></circle>
-                                <!-- Dinas Luar: 3/33 = 9.1% -> 20.58, offset -191.8 -->
-                                <circle cx="50" cy="50" fill="none" r="36" stroke="#1D4ED8" stroke-dasharray="20.58 226.19" stroke-dashoffset="-191.8" stroke-width="12"></circle>
-                                <!-- Izin / Cuti: 2/33 = 6.1% -> 13.8, offset -212.38 -->
-                                <circle cx="50" cy="50" fill="none" r="36" stroke="#F59E0B" stroke-dasharray="13.8 226.19" stroke-dashoffset="-212.38" stroke-width="12"></circle>
+                                @if(($presensiDist['total'] ?? 0) > 0)
+                                    <circle cx="50" cy="50" fill="none" r="36" stroke="#1D4ED8" stroke-dasharray="{{ $presensiDist['dinas']['dash'] }} 226.19" stroke-dashoffset="{{ $presensiDist['dinas']['offset'] }}" stroke-width="12"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="36" stroke="#F59E0B" stroke-dasharray="{{ $presensiDist['izin']['dash'] }} 226.19" stroke-dashoffset="{{ $presensiDist['izin']['offset'] }}" stroke-width="12"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="36" stroke="#EF4444" stroke-dasharray="{{ $presensiDist['lupa_absen']['dash'] }} 226.19" stroke-dashoffset="{{ $presensiDist['lupa_absen']['offset'] }}" stroke-width="12"></circle>
+                                @endif
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span class="text-xl font-bold text-brand-navy dark:text-white tabular-nums">28</span>
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Di Kantor</span>
+                                <span class="text-xl font-bold text-brand-navy dark:text-white tabular-nums">{{ $presensiDist['total'] ?? 0 }}</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Log</span>
                             </div>
                         </div>
 
@@ -415,31 +413,24 @@
                         <div class="flex-1 space-y-2.5 text-xs">
                             <div class="flex items-center justify-between">
                                 <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                                    <span>Hadir Tepat Waktu</span>
-                                </span>
-                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">28 Orang</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span>
                                     <span>Perjalanan Dinas (DL)</span>
                                 </span>
-                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">3 Orang</span>
+                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">{{ $presensiDist['dinas']['count'] ?? 0 }} Laporan</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
                                     <span>Izin / Cuti Tahunan</span>
                                 </span>
-                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">2 Orang</span>
+                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">{{ $presensiDist['izin']['count'] ?? 0 }} Pengajuan</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>
-                                    <span>Terlambat / Alpha</span>
+                                    <span>Lupa Presensi</span>
                                 </span>
-                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">0 Orang</span>
+                                <span class="font-bold text-slate-800 dark:text-white tabular-nums">{{ $presensiDist['lupa_absen']['count'] ?? 0 }} Pengajuan</span>
                             </div>
                         </div>
                     </div>

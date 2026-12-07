@@ -135,7 +135,7 @@ class RekapController extends Controller
                 ->first(fn (string $col) => Schema::hasColumn('report_expenses', $col));
 
             if ($expenseCol) {
-                $totalBiaya = (float) ReportExpense::sum($expenseCol);
+                $totalBiaya = (float) ReportExpense::whereHas('report')->sum($expenseCol);
             }
         }
 

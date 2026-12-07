@@ -667,6 +667,11 @@
                 <!-- Page Content -->
                 <main class="flex-1 p-6 lg:p-7 bg-brand-beige dark:bg-slate-900 overflow-y-auto transition-colors">
                     <div class="max-w-[1500px] mx-auto w-full">
+                        @isset($header)
+                            <div class="mb-6 no-print">
+                                {{ $header }}
+                            </div>
+                        @endisset
                         {{ $slot }}
                     </div>
                 </main>
